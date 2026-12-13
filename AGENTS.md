@@ -105,6 +105,46 @@ uv run md2vec tests/test_files/pdf/MEDRPT-2024-PAT-3847_medical_report_scan.pdf 
 uv run chunk2vec search "血压" -k 3 -d /tmp/db
 ```
 
+## 发布到 PyPI（GitHub Actions + Trusted Publishing）
+
+包名 `md2vec` 在 PyPI 上未被占用（`curl -s -o /dev/null -w "%{http_code}" https://pypi.org/pypi/md2vec/json`，404 表示可用）。
+发布走 `.github/workflows/release.yml`，用 PyPI 的 Trusted Publishing（OIDC），仓库里不存任何 token。
+
+一次性配置：
+
+1. 仓库推到 GitHub（`zhangst0413/MD2Vec`），确认默认分支和 `.github/workflows/release.yml` 已存在；
+2. pypi.org → Your projects → Publishing → **Add a new pending publisher**，填：
+   - PyPI Project Name：`md2vec`
+   - Owner / Repository：`zhangst0413` / `MD2Vec`
+   - Workflow name：`release.yml`
+   - Environment name：`pypi`
+3. GitHub 仓库 Settings → Environments 建一个名为 `pypi` 的环境（建议加 required reviewers，发布需人工批准）。
+
+每次发版：
+
+```bash
+# 1. 改 pyproject.toml 的 version（语义化：修复 bump patch、新增功能 bump minor）
+# 2. 全量检查，必须全绿（CI 里也会再跑一遍）
+uv run ruff format . && uv run ruff check . && uv run --with ty ty check && uv run pytest
+# 3. 提交 + 打 tag 推送，触发 Actions 自动发布
+git commit -am "chore: release v0.1.0"
+git tag v0.1.0
+git push origin main --tags
+```
+
+Actions 流程：`uv sync --locked` → `ruff format --check` / `ruff check` / `ty check`
+→ `pytest`（没有 `OPENCODE_GO_API_KEY` 时云端用例自动 skip）→ 校验 tag 与 pyproject 版本一致
+→ `uv build` → `uv publish --trusted-publishing always`。
+
+注意：
+
+- **版本号一旦上传不可覆盖**，重复发布只能换版本号；workflow 里的 tag 校验就是为了避免白跑一次。
+- CI 不装 `asr` extra（torch 太重），所以 `asr.py` 里用 `importlib` 动态导入 funasr，`ty check` 才不会报缺模块；本地跑音频相关功能要 `uv sync --extra asr`。
+- 本地手动发布兜底：`uv publish --token "$PYPI_TOKEN"`（token 从 pypi.org → Account settings → API tokens 生成，不要写进仓库）。
+- `uv build` 之后可用 `uvx twine check dist/*` 校验元数据与 README 渲染。
+- 发布后在干净环境验证：`uv venv /tmp/v && uv pip install --python /tmp/v md2vec`。
+- `astral-sh/setup-uv` / `actions/checkout` 有更新版本时，按需升 major。
+
 ## 已知限制 / 待办
 
 - `.doc` 里的公式在 LibreOffice 往返中丢失（见上）。

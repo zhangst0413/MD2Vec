@@ -1,0 +1,49 @@
+name: release
+
+# 打 tag 即发布到 PyPI：git tag v0.1.0 && git push origin v0.1.0
+on:
+  push:
+    tags: ["v*"]
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    # environment 名必须和 PyPI 上 Trusted Publisher 里填的一致
+    environment: pypi
+    permissions:
+      contents: read
+      # PyPI 的 Trusted Publishing 靠 OIDC 换临时上传令牌，不需要 API token
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+
+      - name: 安装依赖
+        run: uv sync --locked
+
+      - name: 格式与静态检查
+        run: |
+          uv run ruff format --check .
+          uv run ruff check .
+          uv run --with ty ty check
+
+      - name: 测试（未配置 OPENCODE_GO_API_KEY 时需要云端模型的用例会自动跳过）
+        run: uv run pytest -q
+
+      # 版本号一旦上传不可覆盖，tag 和 pyproject 对不上就别浪费一次发布
+      - name: 校验 tag 与 pyproject 版本一致
+        run: |
+          version="$(uv version --short)"
+          if [ "v$version" != "${GITHUB_REF_NAME}" ]; then
+            echo "::error::tag ${GITHUB_REF_NAME} 与 pyproject.toml 版本 v$version 不一致"
+            exit 1
+          fi
+
+      - name: 构建
+        run: uv build
+
+      - name: 发布到 PyPI
+        run: uv publish --trusted-publishing always

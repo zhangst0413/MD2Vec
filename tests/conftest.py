@@ -7,6 +7,7 @@ OpenCode Go 专属的地址、模型名和请求头都集中在这里。
 import json
 import os
 import uuid
+from collections.abc import Iterator
 
 import pytest
 
@@ -16,7 +17,7 @@ OPENCODE_GO_EMBEDDING_MODEL = "qwen3-embedding-8b"
 
 
 @pytest.fixture(scope="session", autouse=True)
-def llm_env() -> None:
+def llm_env() -> Iterator[None]:
     """配置云端模型环境变量；缺少 OPENCODE_GO_API_KEY 时跳过所有测试。
 
     覆盖方式（例如换成本地 vLLM）：

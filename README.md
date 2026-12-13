@@ -5,12 +5,13 @@
 ## 安装
 
 ```bash
-uv sync               # 基础功能
-uv sync --extra asr   # 需要音频转写时再加上
-export OPENAI_API_KEY=...        # 任意 OpenAI 兼容服务的密钥
+uv add md2vec            # 或 uv add "md2vec[asr]" 额外支持音频转写
+export OPENAI_API_KEY=...     # 任意 OpenAI 兼容服务的密钥
 # 非官方服务再指定地址：
 # export OPENAI_BASE_URL=https://your-service/v1
 ```
+
+从源码开发用：`uv sync`（需要音频转写再加 `--extra asr`）。
 
 模型名通过 `MD2VEC_CHAT_MODEL`（默认 `gpt-4o-mini`）和
 `MD2VEC_EMBEDDING_MODEL`（默认 `text-embedding-3-small`）配置；
@@ -27,7 +28,7 @@ uv run md2vec scan.png -d my_db           # 指定向量库目录
 ```python
 from md2vec import ingest_file, search_chunks
 
-result = ingest_file("report.pdf")        # 转换 + 切分 + 入库
+result = ingest_file("report.pdf")  # 转换 + 切分 + 入库
 print(result.md_path, result.chunk_count)
 
 for hit in search_chunks("患者血压", top_k=3):

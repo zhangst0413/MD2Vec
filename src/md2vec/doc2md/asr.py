@@ -5,6 +5,7 @@ FunASR 是可选依赖：缺失时不会影响其它格式，只有在转写音�
 用法: uv run asr test_files/audio/test.mp3
 """
 
+import importlib
 import sys
 from pathlib import Path
 from typing import Any
@@ -24,11 +25,12 @@ def _load_funasr() -> tuple[Any, Any]:
         (AutoModel 类, rich_transcription_postprocess 函数)。
     """
     try:
-        from funasr import AutoModel
-        from funasr.utils.postprocess_utils import rich_transcription_postprocess
+        # 动态导入：funasr 是可选依赖，未安装时也不该让静态检查/其它功能受影响
+        funasr = importlib.import_module("funasr")
+        postprocess = importlib.import_module("funasr.utils.postprocess_utils")
     except ImportError as exc:
         sys.exit(ASR_HINT.format(error=exc))
-    return AutoModel, rich_transcription_postprocess
+    return funasr.AutoModel, postprocess.rich_transcription_postprocess
 
 
 def get_model() -> Any:
