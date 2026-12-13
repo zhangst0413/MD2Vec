@@ -4,7 +4,7 @@ import argparse
 import sys
 from pathlib import Path
 
-from ..llm import MODEL
+from ..llm import get_chat_model
 from .chunker import MD_SUFFIXES, chunk_markdown
 
 
@@ -22,8 +22,8 @@ def main() -> None:
     parser.add_argument(
         "-m",
         "--model",
-        default=MODEL,
-        help=f"用于切分的模型名，默认 {MODEL}",
+        default=None,
+        help="用于切分的模型名，默认取 MD2VEC_CHAT_MODEL 或 gpt-4o-mini",
     )
     args = parser.parse_args()
 
@@ -37,6 +37,6 @@ def main() -> None:
     out_path = chunk_markdown(
         md_path,
         Path(args.out) if args.out else None,
-        args.model,
+        args.model or get_chat_model(),
     )
     print(f"written: {out_path}")

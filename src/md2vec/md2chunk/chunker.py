@@ -7,7 +7,7 @@ from openai import APIError
 from splitllm import MIN_SPLIT_CHARS, Chunk, split
 from splitllm.chunker import build_document, export_json
 
-from ..llm import MODEL, build_client
+from ..llm import build_client, get_chat_model
 
 # 只处理 Markdown 文本，其它格式先用 doc2md 转换
 MD_SUFFIXES = {".md", ".markdown"}
@@ -16,12 +16,12 @@ MD_SUFFIXES = {".md", ".markdown"}
 LLM_ATTEMPTS = 2
 
 
-def chunk_text(text: str, model: str = MODEL) -> list[Chunk]:
+def chunk_text(text: str, model: str | None = None) -> list[Chunk]:
     """按语义把 Markdown 文本切成若干块。
 
     Args:
         text: Markdown 原文。
-        model: 用于切分的模型名。
+        model: 用于切分的模型名，默认取 MD2VEC_CHAT_MODEL。
 
     Returns:
         按顺序排列的切分块，所有块首尾相接且正好覆盖全文。
@@ -33,6 +33,7 @@ def chunk_text(text: str, model: str = MODEL) -> list[Chunk]:
         # 短文档模型只会返回空锚点（splitllm 会当成失败），直接整块返回更稳
         return [Chunk(index=1, start=0, end=len(text), text=text)]
 
+    model = model or get_chat_model()
     last_error: ValueError | TypeError | None = None
     for _ in range(LLM_ATTEMPTS):
         try:
@@ -50,14 +51,14 @@ def chunk_text(text: str, model: str = MODEL) -> list[Chunk]:
 def chunk_markdown(
     md_path: Path,
     out_path: Path | None = None,
-    model: str = MODEL,
+    model: str | None = None,
 ) -> Path:
     """把 Markdown 文件切成若干块并导出 JSON。
 
     Args:
         md_path: Markdown 文件路径。
         out_path: 输出 JSON 路径，默认是原文件同目录的 *.chunks.json。
-        model: 用于切分的模型名。
+        model: 用于切分的模型名，默认取 MD2VEC_CHAT_MODEL。
 
     Returns:
         实际写出的 JSON 文件路径。
@@ -67,6 +68,6 @@ def chunk_markdown(
     except (OSError, UnicodeDecodeError) as exc:
         sys.exit(f"读取 Markdown 失败: {md_path}\n{type(exc).__name__}: {exc}")
 
-    chunks = chunk_text(text, model)
+    chunks = chunk_text(text, model or get_chat_model())
     document = build_document(str(md_path), text, chunks)
     return export_json(document, out_path or md_path.with_suffix(".chunks.json"))

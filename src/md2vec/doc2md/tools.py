@@ -1,4 +1,4 @@
-"""外部命令行工具的定位，供 LibreOffice / ffmpeg 等分支复用。"""
+"""外部命令行工具的定位，供 LibreOffice / ffmpeg 等可选功能复用。"""
 
 import os
 import shutil
@@ -18,7 +18,7 @@ def find_executable(
     Args:
         name: 可执行文件名，例如 "soffice"、"ffmpeg"。
         env_var: 用于覆盖路径的环境变量名，例如 "SOFFICE_BIN"。
-        hint: 找不到时给用户的安装提示。
+        hint: 找不到时输出的完整提示（含下载地址）。
         candidates: 常见安装路径，最后才尝试。
 
     Returns:
@@ -29,7 +29,7 @@ def find_executable(
         path = Path(env_path)
         if path.is_file():
             return path
-        sys.exit(f"{env_var} 指向的文件不存在: {env_path}")
+        sys.exit(f"{env_var} 指向的文件不存在: {env_path}\n\n{hint}")
 
     found = shutil.which(name)
     if found:
@@ -39,4 +39,4 @@ def find_executable(
         if candidate.is_file():
             return candidate
 
-    sys.exit(f"未找到 {name}。{hint}（也可用环境变量 {env_var} 指定路径）")
+    sys.exit(hint)

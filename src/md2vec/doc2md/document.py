@@ -12,7 +12,7 @@ from markitdown import (
     UnsupportedFormatException,
 )
 
-from ..llm import MODEL, build_client
+from ..llm import build_client, get_chat_model
 from .formats import describe_supported
 
 
@@ -49,7 +49,7 @@ def convert(path: Path, file_format: str, display_path: Path | None = None) -> s
         md = MarkItDown(
             enable_plugins=True,
             llm_client=build_client(),
-            llm_model=MODEL,
+            llm_model=get_chat_model(),
         )
         return md.convert(str(path)).markdown
     except UnsupportedFormatException:

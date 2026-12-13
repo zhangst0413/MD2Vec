@@ -1,24 +1,37 @@
-"""本地语音识别（FunASR SenseVoiceSmall），把音频转成带时间戳和说话人的文本。
+"""本地语音识别（FunASR SenseVoiceSmall，可选功能）。
 
-用法：
-    uv run asr test_files/audio/test.mp3
-
-cli.py 处理音视频文件时直接复用这里的 transcribe_markdown()。
+FunASR 是可选依赖：缺失时不会影响其它格式，只有在转写音频时才提示安装。
+安装: uv sync --extra asr（或 pip install "md2vec[asr]"）
+用法: uv run asr test_files/audio/test.mp3
 """
 
 import sys
 from pathlib import Path
+from typing import Any
 
-from funasr import AutoModel
-from funasr.utils.postprocess_utils import rich_transcription_postprocess
+from ..hints import ASR_HINT
 
 MODEL_NAME = "iic/SenseVoiceSmall"
 
 # 模型加载要十几秒，进程内只加载一次
-_model: AutoModel | None = None
+_model: Any = None
 
 
-def get_model() -> AutoModel:
+def _load_funasr() -> tuple[Any, Any]:
+    """延迟导入 FunASR，缺失时给出安装提示。
+
+    Returns:
+        (AutoModel 类, rich_transcription_postprocess 函数)。
+    """
+    try:
+        from funasr import AutoModel
+        from funasr.utils.postprocess_utils import rich_transcription_postprocess
+    except ImportError as exc:
+        sys.exit(ASR_HINT.format(error=exc))
+    return AutoModel, rich_transcription_postprocess
+
+
+def get_model() -> Any:
     """懒加载并复用 ASR 模型（含 VAD 与说话人分离）。
 
     Returns:
@@ -26,7 +39,8 @@ def get_model() -> AutoModel:
     """
     global _model
     if _model is None:
-        _model = AutoModel(
+        auto_model, _ = _load_funasr()
+        _model = auto_model(
             model=MODEL_NAME,
             vad_model="fsmn-vad",
             spk_model="cam++",
@@ -35,6 +49,19 @@ def get_model() -> AutoModel:
             disable_update=True,
         )
     return _model
+
+
+def _postprocess(raw: str) -> str:
+    """把模型输出的富文本转成可读文本。
+
+    Args:
+        raw: 带特殊标记的原始识别结果。
+
+    Returns:
+        去掉标记后的文本。
+    """
+    _, rich_transcription_postprocess = _load_funasr()
+    return rich_transcription_postprocess(raw)
 
 
 def transcribe_markdown(audio_path: Path) -> str:
@@ -52,13 +79,13 @@ def transcribe_markdown(audio_path: Path) -> str:
 
     lines = []
     for seg in first.get("sentence_info") or []:
-        text = rich_transcription_postprocess(seg["sentence"]).strip()
+        text = _postprocess(seg["sentence"]).strip()
         if text:
             lines.append(f"- [{seg['start'] / 1000:.1f}s] 说话人{seg['spk']}: {text}")
 
     if not lines:
         # 没有 VAD 分段时退回整段文本（极短音频或纯静音会遇到）
-        text = rich_transcription_postprocess(first.get("text", "")).strip()
+        text = _postprocess(first.get("text", "")).strip()
         if text:
             lines.append(f"- {text}")
 

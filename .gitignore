@@ -1,6 +1,8 @@
+*.chunks.json
+.env
+.pytest_cache/
+.ruff_cache/
 .venv/
 __pycache__/
-.ruff_cache/
-.env
+dist/
 zvec_data/
-*.chunks.json

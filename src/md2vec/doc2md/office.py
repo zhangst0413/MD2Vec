@@ -7,6 +7,7 @@ import tempfile
 from collections.abc import Generator
 from pathlib import Path
 
+from ..hints import LIBREOFFICE_HINT
 from .document import convert
 from .formats import LIBREOFFICE_TARGETS
 from .tools import find_executable
@@ -40,13 +41,10 @@ def find_soffice() -> Path:
     """定位 LibreOffice 的 soffice 可执行文件。
 
     Returns:
-        soffice 的绝对路径；找不到时退出并提示安装。
+        soffice 的绝对路径；找不到时退出，并给出下载安装地址。
     """
     return find_executable(
-        "soffice",
-        "SOFFICE_BIN",
-        "请先安装 LibreOffice",
-        SOFFICE_CANDIDATES,
+        "soffice", "SOFFICE_BIN", LIBREOFFICE_HINT, SOFFICE_CANDIDATES
     )
 
 

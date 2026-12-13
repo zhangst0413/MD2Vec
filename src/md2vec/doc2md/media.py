@@ -7,6 +7,7 @@ import tempfile
 from collections.abc import Generator
 from pathlib import Path
 
+from ..hints import FFMPEG_HINT
 from .tools import find_executable
 
 # 语音识别模型的采样率要求
@@ -20,9 +21,9 @@ def find_ffmpeg() -> Path:
     """定位 ffmpeg 可执行文件。
 
     Returns:
-        ffmpeg 的绝对路径；找不到时退出并提示安装。
+        ffmpeg 的绝对路径；找不到时退出，并给出下载安装地址。
     """
-    return find_executable("ffmpeg", "FFMPEG_BIN", "请先安装 ffmpeg")
+    return find_executable("ffmpeg", "FFMPEG_BIN", FFMPEG_HINT)
 
 
 @contextlib.contextmanager
