@@ -1315,6 +1315,7 @@ dependencies = [
     { name = "torch", version = "2.15.0+cpu", source = { registry = "https://download.pytorch.org/whl/cpu" }, marker = "(python_full_version >= '3.14' and platform_python_implementation == 'PyPy') or sys_platform != 'darwin'" },
     { name = "torchaudio", version = "2.11.1", source = { registry = "https://download.pytorch.org/whl/cpu" }, marker = "sys_platform == 'darwin'" },
     { name = "torchaudio", version = "2.11.1+cpu", source = { registry = "https://download.pytorch.org/whl/cpu" }, marker = "sys_platform != 'darwin'" },
+    { name = "zvec" },
 ]
 
 [package.metadata]
@@ -1326,6 +1327,7 @@ requires-dist = [
     { name = "splitllm", specifier = ">=0.1.0" },
     { name = "torch", specifier = ">=2.15.0", index = "https://download.pytorch.org/whl/cpu" },
     { name = "torchaudio", specifier = ">=2.11.1", index = "https://download.pytorch.org/whl/cpu" },
+    { name = "zvec", specifier = ">=0.9.0" },
 ]
 
 [[package]]
@@ -3207,4 +3209,30 @@ dependencies = [
 sdist = { url = "https://mirrors.aliyun.com/pypi/packages/fa/40/ef192655a268084853b2f196b5770e97566c7ada51864a2a303f06ca6585/youtube_transcript_api-1.2.6.tar.gz", hash = "sha256:5a31850bdf394ef3679c0356d681053e6f96d79fd93febdb9c8e32e69bd741a1" }
 wheels = [
     { url = "https://mirrors.aliyun.com/pypi/packages/22/7f/97ecdc6b79c12e0291382b925e228cbb654b3c4b4fffd6b391afe7fcb893/youtube_transcript_api-1.2.6-py3-none-any.whl", hash = "sha256:64d7229a1804cb217dc968e5388d178db59adb92c091867eb4b86f0a845d4fd5" },
+]
+
+[[package]]
+name = "zvec"
+version = "0.9.0"
+source = { registry = "https://mirrors.aliyun.com/pypi/simple" }
+dependencies = [
+    { name = "numpy" },
+]
+wheels = [
+    { url = "https://mirrors.aliyun.com/pypi/packages/01/55/ab3f83dd5e54ee2e9a2b2289c2acea78453c25523bb4b785fdc2c4f8281b/zvec-0.9.0-cp313-cp313-macosx_11_0_arm64.whl", hash = "sha256:d2a8ff8a3bff5ab3e6871fd4eb408ba47372ec3211ffba5a529d52e2dcd64919" },
+    { url = "https://mirrors.aliyun.com/pypi/packages/14/5e/b9fa7a3332f6540113034fbf16249890e888a7c4d4fbd7ee7044e5382886/zvec-0.9.0-cp313-cp313-macosx_11_0_x86_64.whl", hash = "sha256:4a39809692d8360fd7dff692278f260b936d61c78bfec65b2ffd83a76cf25642" },
+    { url = "https://mirrors.aliyun.com/pypi/packages/4b/e7/89e95f579ef565ad7e59bed6c343775aadf8dbbe4eacdec6d4d55688c9a4/zvec-0.9.0-cp313-cp313-manylinux_2_28_aarch64.whl", hash = "sha256:2fff31fa80e8f766698cc1bf50a08cc990c5ddc7ddba5956c9bd61ef3d4be64d" },
+    { url = "https://mirrors.aliyun.com/pypi/packages/a5/6a/9967c8ff0254ad5439b5694766cfb0cfefc7e455a50f4b14c3cd30bb7643/zvec-0.9.0-cp313-cp313-manylinux_2_28_x86_64.whl", hash = "sha256:8efb9367b0671491b7b2547cc285387a487fceddd0194b05a437234383fd28ed" },
+    { url = "https://mirrors.aliyun.com/pypi/packages/9f/75/750c2a2e6bdd5646e859026573df05fa8e2ce1cffafb0f1c4d8909aab578/zvec-0.9.0-cp313-cp313-musllinux_1_2_aarch64.whl", hash = "sha256:55ca3e0871e354745e200d059089ee9644ee234831a37ac30111b70e241d5ee7" },
+    { url = "https://mirrors.aliyun.com/pypi/packages/00/6d/748250cf4ba06acf1d6ba71a005ecb9a0dc2eb349e8377bfbc2665942f50/zvec-0.9.0-cp313-cp313-musllinux_1_2_x86_64.whl", hash = "sha256:7ca339b3e1e3592cb29f2d07da6556b11e85a241e1d15f025f65992ca8be73c0" },
+    { url = "https://mirrors.aliyun.com/pypi/packages/24/92/894ad0867eeb94c087eb51f21f0790a2ca31d47c9a4af1e4dd0912710d51/zvec-0.9.0-cp313-cp313-win_amd64.whl", hash = "sha256:09fadbfa95b161c4e3adf2123bcc2dc3c89a7695dbeb6b18b7a46bd707308157" },
+    { url = "https://mirrors.aliyun.com/pypi/packages/03/97/7b712c252803a80c502cc1729f6fafaf5fadb8201b2bc351e031f8cc8212/zvec-0.9.0-cp313-cp313-win_arm64.whl", hash = "sha256:6241a1297182a7f906de0ffdec53dc7085b84d1dddec564252fe7981ec24884e" },
+    { url = "https://mirrors.aliyun.com/pypi/packages/bd/28/1ea6b95814e39a6012a9ed3d108b719f7a87693120d1ff3cff5822ce2e7d/zvec-0.9.0-cp314-cp314-macosx_11_0_arm64.whl", hash = "sha256:5f71d8ff3c972a1b072d2276504b2d677c52230480037de799612397241e2595" },
+    { url = "https://mirrors.aliyun.com/pypi/packages/dc/24/7413926245a0a890a449188e54c894b808325684e8d7159cf4d287a88960/zvec-0.9.0-cp314-cp314-macosx_11_0_x86_64.whl", hash = "sha256:0f9842a87ded74acf3819f01893a70239ddef95d59c5ad591d52653e67c32a2e" },
+    { url = "https://mirrors.aliyun.com/pypi/packages/9e/d8/46f8943b2c9d49f48c0f7f3fb58377382a06b0ccffd9e2a6f71c39efb1b8/zvec-0.9.0-cp314-cp314-manylinux_2_28_aarch64.whl", hash = "sha256:526dc64b92f6a7ae55f2cf69aed3cf904eca59863f35c9d3acfb7626d484ae14" },
+    { url = "https://mirrors.aliyun.com/pypi/packages/8d/5a/33898445360268c206f9087701b421571a3eaeefa902e5d1178a7a25483a/zvec-0.9.0-cp314-cp314-manylinux_2_28_x86_64.whl", hash = "sha256:a777130daf3ce0943d9d6ffc723571730815901e360bc2ddacfb377d016548c9" },
+    { url = "https://mirrors.aliyun.com/pypi/packages/25/f8/589da22b200e06392616aecfca72a4fa19e2a55bafd61101d8c6f04dbdaa/zvec-0.9.0-cp314-cp314-musllinux_1_2_aarch64.whl", hash = "sha256:428aca367ad9f96eb3f15ef200aaf667f463447c29ee0a2cedf54faaca4a2ee6" },
+    { url = "https://mirrors.aliyun.com/pypi/packages/fe/02/396e3635b91558404d4c3814a030b5ee346aebcc8cc5a88a2425e94c5780/zvec-0.9.0-cp314-cp314-musllinux_1_2_x86_64.whl", hash = "sha256:587720f2bd2d9bf370319ea8b8d915f9d18e31dcbdcc3d0a613656642ae05037" },
+    { url = "https://mirrors.aliyun.com/pypi/packages/d7/33/d54b29e15208f91a7c1459ef642d7c05acb10269f3952902a17777485aea/zvec-0.9.0-cp314-cp314-win_amd64.whl", hash = "sha256:9e9145c1c3ae2f2c0f6a30d420528c2f5a9e55399d4818510d2bf291f3d44fd3" },
+    { url = "https://mirrors.aliyun.com/pypi/packages/8e/21/9ae529f34a35e289203d576278c3a258789ef844a59e6a8e55aaa8b09934/zvec-0.9.0-cp314-cp314-win_arm64.whl", hash = "sha256:55594a3e7c0825edf87abcdb86c2e0a4d3af8fc458f5873fb8c6d5bf6a72f82c" },
 ]

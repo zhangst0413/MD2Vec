@@ -15,6 +15,7 @@ dependencies = [
     "splitllm>=0.1.0",
     "torch>=2.15.0",
     "torchaudio>=2.11.1",
+    "zvec>=0.9.0",
 ]
 
 [project.scripts]
@@ -22,6 +23,7 @@ md2vec = "md2vec:main"
 doc2md = "md2vec.doc2md.cli:main"
 asr = "md2vec.doc2md.asr:main"
 md2chunk = "md2vec.md2chunk.cli:main"
+chunk2vec = "md2vec.chunk2vec.cli:main"
 
 [build-system]
 requires = ["uv_build>=0.13.5,<0.14.0"]
