@@ -1,6 +1,7 @@
 # MD2Vec
 
-把常见格式的文档（含 PDF、老 Office 格式、图片、音视频）转换成 Markdown。基于 MarkItDown（含 OCR 插件）+ OpenAI 兼容接口，所有 LLM 请求都关闭思考模式。
+把常见格式的文档（含 PDF、老 Office 格式、图片、音视频、XMind）转换成 Markdown，再把 Markdown 按语义切分成块。
+基于 MarkItDown（含 OCR 插件）+ OpenAI 兼容接口 + splitllm，所有 LLM 请求都关闭思考模式。
 
 ## 安装
 
@@ -11,25 +12,27 @@ uv sync
 export OPENCODE_GO_API_KEY=...
 ```
 
-非音频格式需要密钥；接口地址和模型在 `src/md2vec/doc2md/client.py` 里配置。
+需要 LLM 的步骤才要密钥（音频转写不需要）；接口地址和模型在 `src/md2vec/llm.py` 里配置。
 
 ## 用法
 
 ```bash
-# 默认输出到同目录的同名 .md
+# 文档 -> Markdown，默认输出到同目录的同名 .md
 uv run doc2md tests/test_files/pdf/test.pdf
 uv run doc2md tests/test_files/doc/test.doc
-
-# 指定输出文件
 uv run doc2md tests/test_files/ppt/test.ppt out.md
 
 # 只跑语音识别
 uv run asr tests/test_files/audio/test.mp3
+
+# Markdown -> 语义块（JSON），默认输出同目录的 *.chunks.json
+uv run md2chunk out.md
+uv run md2chunk out.md -o chunks.json -m hy4-flash
 ```
 
-也可以 `uv run python -m md2vec.doc2md <input> [output.md]`。
+也可以 `uv run python -m md2vec.doc2md <input> [output.md]`、`uv run python -m md2vec.md2chunk <input.md>`。
 
-## 支持范围
+## 支持范围（doc2md）
 
 | 类别 | 处理方式 |
 |---|---|
@@ -42,19 +45,22 @@ uv run asr tests/test_files/audio/test.mp3
 
 ## 模块划分
 
-`src/md2vec/doc2md/` 下按职责拆分：
-
-| 文件 | 职责 |
-|---|---|
-| `cli.py` | 命令行入口，按扩展名分派 |
-| `formats.py` | 支持的格式清单与后缀分组 |
-| `client.py` | OpenAI 兼容客户端（关闭思考模式） |
-| `document.py` | MarkItDown 转换与异常处理 |
-| `office.py` | LibreOffice 老格式归一化 |
-| `media.py` | 图片转 PNG、音视频转 wav |
-| `xmind.py` | XMind 主题树转嵌套列表 |
-| `asr.py` | FunASR 本地语音识别 |
-| `tools.py` | 外部可执行文件定位 |
+```
+src/md2vec/
+├── llm.py          共享的 OpenAI 兼容客户端（关闭思考模式）
+├── doc2md/         文档 -> Markdown
+│   ├── cli.py        命令行入口，按扩展名分派
+│   ├── formats.py    支持的格式清单与后缀分组
+│   ├── document.py   MarkItDown 转换与异常处理
+│   ├── office.py     LibreOffice 老格式归一化
+│   ├── media.py      图片转 PNG、音视频转 wav
+│   ├── xmind.py      XMind 主题树转嵌套列表
+│   ├── asr.py        FunASR 本地语音识别
+│   └── tools.py      外部可执行文件定位
+└── md2chunk/       Markdown -> 语义块
+    ├── cli.py        命令行入口（-o 输出路径、-m 模型）
+    └── chunker.py    调用 splitllm 切分并导出 JSON
+```
 
 ## 外部依赖
 

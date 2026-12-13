@@ -12,7 +12,7 @@ from markitdown import (
     UnsupportedFormatException,
 )
 
-from .client import MODEL, build_client
+from ..llm import MODEL, build_client
 from .formats import describe_supported
 
 

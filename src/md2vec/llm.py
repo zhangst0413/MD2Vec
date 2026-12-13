@@ -1,4 +1,7 @@
-"""OpenAI 兼容客户端：所有请求统一关闭思考模式。"""
+"""共享的 OpenAI 兼容客户端：所有请求统一关闭思考模式。
+
+doc2md（OCR/图片描述）和 md2chunk（语义切分）都复用它。
+"""
 
 import functools
 import os
